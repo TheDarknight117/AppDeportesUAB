@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Override the dark variant to use a .dark class selector in Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-blue: #003265;        /* Azul institucional exacto del logo */
+  --color-brand-blue-hover: #004c99;  /* Azul más claro para hovers y enlaces */
+  --color-brand-green: #00b4d8;       /* Reemplazamos verde por cian/azul deportivo brillante */
+  --color-bg-light: #F3F6F9;          /* Fondo claro con tonalidad gris-azulada suave */
+  --color-bg-dark: #001122;           /* Fondo oscuro azul marino profundo */
+  --color-bg-dark-card: #001d3d;      /* Tarjetas en modo oscuro con tono azul marino */
+  --color-text-light: #001529;        /* Texto en modo claro en azul marino ultra oscuro */
+  --color-text-dark: #F1F5F9;         /* Texto en modo oscuro */
+}
+
+@layer base {
+  body {
+    @apply bg-bg-light text-text-light dark:bg-bg-dark dark:text-text-dark transition-colors duration-300;
+  }
+}

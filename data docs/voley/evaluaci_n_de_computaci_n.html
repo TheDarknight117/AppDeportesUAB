@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Escrita: Computación e Informática</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+        }
+        .container {
+            text-align: center;
+        }
+        canvas {
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .instructions {
+            margin-top: 15px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <canvas id="quizCanvas" width="900" height="650"></canvas>
+        <div class="instructions">Instrucción: Seleccione la opción correcta haciendo clic directamente sobre el recuadro correspondiente.</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('quizCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 22 Preguntas con redacción formal y académica adaptadas a 5to de Primaria (10 años)
+        const questions = [
+            {
+                q: "1. ¿Qué dispositivo físico de hardware se desplaza con la mano para controlar el movimiento del cursor en la pantalla?",
+                options: [
+                    "A) El Teclado de membrana",
+                    "B) El Ratón (Mouse)",
+                    "C) La palanca de mando mecánica",
+                    "D) La pantalla táctil integrada"
+                ],
+                answer: 1
+            },
+            {
+                q: "2. Si un componente de la computadora es tangible (se puede ver, tocar y conectar físicamente), pertenece a la categoría de:",
+                options: [
+                    "A) Software del sistema",
+                    "B) Virus informático o Malware",
+                    "C) Hardware",
+                    "D) Aplicación de usuario"
+                ],
+                answer: 2
+            },
+            {
+                q: "3. Los programas internos y los videojuegos que se ejecutan dentro del computador son intangibles (no se pueden tocar). Son ejemplos de:",
+                options: [
+                    "A) Hardware básico",
+                    "B) Software",
+                    "C) Dispositivos de salida",
+                    "D) Ninguna de las anteriores"
+                ],
+                answer: 1
+            },
+            {
+                q: "4. ¿Cuál de los siguientes dispositivos de hardware se utiliza principalmente para la entrada de caracteres, textos y comandos escritos?",
+                options: [
+                    "A) Los auriculares de audio",
+                    "B) El Teclado",
+                    "C) El digitalizador de imágenes",
+                    "D) La cámara de video"
+                ],
+                answer: 1
+            },
+            {
+                q: "5. ¿Cómo se denomina el dispositivo que muestra de forma visual las imágenes, los textos y la interfaz del sistema?",
+                options: [
+                    "A) La impresora térmica",
+                    "B) La memoria volátil",
+                    "C) El Monitor o Pantalla",
+                    "D) El Procesador integrado"
+                ],
+                answer: 2
+            },
+            {
+                q: "6. Para recibir el sonido emitido por la computadora de manera individual, previniendo ruidos en el entorno escolar, se utiliza:",
+                options: [
+                    "A) El micrófono de condensador",
+                    "B) Los Auriculares o Audífonos",
+                    "C) Los altavoces de gran potencia",
+                    "D) El lector de códigos de barras"
+                ],
+                answer: 1
+            },
+            {
+                q: "7. ¿Qué componente interno procesa los datos y coordina todas las instrucciones de la computadora, actuando como su unidad central?",
+                options: [
+                    "A) El monitor de cristal líquido",
+                    "B) Los conectores de cobre",
+                    "C) El Procesador (CPU)",
+                    "D) El soporte plástico del mouse"
+                ],
+                answer: 2
+            },
+            {
+                q: "8. Para transferir un documento o diseño digital desde la computadora a una hoja de papel físico, empleamos:",
+                options: [
+                    "A) El escáner de alta resolución",
+                    "B) La Impresora",
+                    "C) La cámara de captura web",
+                    "D) El lápiz óptico de precisión"
+                ],
+                answer: 1
+            },
+            {
+                q: "9. En el área de la informática, un 'Virus' se define técnicamente como:",
+                options: [
+                    "A) Un daño físico en los circuitos de la computadora.",
+                    "B) Un programa malicioso que altera el funcionamiento y borra archivos.",
+                    "C) Un problema de salud ocasionado por el uso del equipo.",
+                    "D) Una herramienta de limpieza del sistema de archivos."
+                ],
+                answer: 1
+            },
+            {
+                q: "10. ¿Qué componente de hardware captura imágenes de video en tiempo real para ser transmitidas a través de una red o Internet?",
+                options: [
+                    "A) El proyector multimedia",
+                    "B) La Cámara Web (Webcam)",
+                    "C) El ratón de precisión óptica",
+                    "D) El altavoz de frecuencia modulada"
+                ],
+                answer: 1
+            },
+            {
+                q: "11. Para registrar nuestra voz o sonidos externos e introducirlos directamente al computador, debemos utilizar:",
+                options: [
+                    "A) El Micrófono",
+                    "B) La Impresora",
+                    "C) El Monitor",
+                    "D) El ventilador de enfriamiento"
+                ],
+                answer: 0
+            },
+            {
+                q: "12. ¿Qué dispositivo de almacenamiento portátil permite guardar y transportar archivos digitales de forma práctica en el bolsillo?",
+                options: [
+                    "A) Los auriculares de puerto USB",
+                    "B) El teclado numérico inalámbrico",
+                    "C) La Memoria USB (Pendrive)",
+                    "D) El protector de pantalla del sistema"
+                ],
+                answer: 2
+            },
+            {
+                q: "13. ¿Qué categoría de software nos permite buscar, acceder y visualizar sitios web de información en Internet?",
+                options: [
+                    "A) Un Navegador Web (como Google Chrome)",
+                    "B) La herramienta de cálculo matemático",
+                    "C) El cable de alimentación eléctrica",
+                    "D) El interruptor de encendido de la torre"
+                ],
+                answer: 0
+            },
+            {
+                q: "14. ¿Qué dispositivo de red inalámbrica distribuye la señal de conexión de Internet a las computadoras y dispositivos móviles?",
+                options: [
+                    "A) La impresora de inyección de tinta",
+                    "B) El Router de WiFi",
+                    "C) El adaptador de carga de batería",
+                    "D) La placa base de circuitos internos"
+                ],
+                answer: 1
+            },
+            {
+                q: "15. Al interactuar con un asistente virtual inteligente (como Siri o Alexa) mediante la voz, estamos interactuando con un tipo de:",
+                options: [
+                    "A) Hardware mecánico programado.",
+                    "B) Software de Asistencia de Voz Inteligente.",
+                    "C) Conexión cableada de transmisión telefónica.",
+                    "D) Imagen o gráfico interactivo dinámico."
+                ],
+                answer: 1
+            },
+            {
+                q: "16. Para resguardar la seguridad de las cuentas de usuario frente a intrusos en Internet, la medida recomendada es utilizar:",
+                options: [
+                    "A) Un término común o fácil de recordar.",
+                    "B) Una secuencia ordenada de números como '12345'.",
+                    "C) Una contraseña secreta, compleja y de difícil deducción.",
+                    "D) Mantener la cuenta de acceso libre sin protección alguna."
+                ],
+                answer: 2
+            },
+            {
+                q: "17. Guardar un duplicado de tus archivos escolares en una memoria externa para evitar perderlos si el computador se daña se denomina:",
+                options: [
+                    "A) Intrusión informática no autorizada",
+                    "B) Copia de Seguridad (o Backup)",
+                    "C) Instalación de software dañino",
+                    "D) Creación de imágenes de alta definición"
+                ],
+                answer: 1
+            },
+            {
+                q: "18. ¿Qué protocolo de comunicación inalámbrica de corto alcance conecta periféricos como audífonos a un celular?",
+                options: [
+                    "A) Cable coaxial de par trenzado.",
+                    "B) Conexión inalámbrica Bluetooth.",
+                    "C) Haz de luz infrarroja o láser directo.",
+                    "D) Ondas de radio de alta frecuencia satelital."
+                ],
+                answer: 1
+            },
+            {
+                q: "19. Al interrumpirse el suministro eléctrico de la computadora, ¿qué memoria volátil borra de forma automática sus datos de trabajo activos?",
+                options: [
+                    "A) El Disco Duro de estado sólido",
+                    "B) La Memoria RAM",
+                    "C) La tarjeta extraíble SD de almacenamiento",
+                    "D) El sistema de almacenamiento en la Nube"
+                ],
+                answer: 1
+            },
+            {
+                q: "20. Una herramienta o aplicación que modifica digitalmente las imágenes o fotografías agregando efectos visuales es un ejemplo de:",
+                options: [
+                    "A) Filtro de imagen digital (Software)",
+                    "B) Circuito integrado físico de video (Hardware)",
+                    "C) Dispositivo de transmisión inalámbrica de red",
+                    "D) Lápiz óptico de grafito de alta precisión"
+                ],
+                answer: 0
+            },
+            {
+                q: "21. ¿Cómo se denomina el circuito integrado principal que interconecta y comunica a todos los módulos internos del computador?",
+                options: [
+                    "A) La tarjeta de memoria SD externa",
+                    "B) El sistema disipador térmico",
+                    "C) La Placa Madre (Motherboard)",
+                    "D) La pantalla interactiva de panel táctil"
+                ],
+                answer: 2
+            },
+            {
+                q: "22. La pantalla de un teléfono inteligente, que despliega imágenes y a su vez detecta las pulsaciones de los dedos, se clasifica como:",
+                options: [
+                    "A) Un dispositivo exclusivo de salida de información.",
+                    "B) Un dispositivo exclusivo de entrada de información.",
+                    "C) Un dispositivo mixto (de entrada y salida simultánea).",
+                    "D) Un conector de suministro de energía."
+                ],
+                answer: 2
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let state = "START"; // START, QUESTION, FEEDBACK, END
+        let lastSelected = -1;
+
+        // Paleta de colores formal y académica de alta visibilidad para proyector
+        const colors = {
+            bgHeader: "#1e293b", // Slate 800 - Fondo oscuro formal
+            bgCard: "#ffffff",   // Fondo blanco limpio
+            textMain: "#0f172a", // Slate 900 - Texto de lectura principal
+            textMuted: "#64748b",// Slate 500 - Subtítulos e información secundaria
+            btnDefault: "#ffffff", // Botón blanco con borde
+            btnBorder: "#cbd5e1",  // Borde gris claro
+            btnText: "#334155",    // Texto gris pizarra oscuro
+            btnSelected: "#1e3a8a", // Azul institucional para selecciones o correcto
+            correct: "#15803d",   // Verde oscuro correcto
+            correctBg: "#f0fdf4", // Fondo verde claro
+            correctBorder: "#bbf7d0",
+            incorrect: "#b91c1c", // Rojo oscuro incorrecto
+            incorrectBg: "#fef2f2", // Fondo rojo claro
+            incorrectBorder: "#fecaca",
+            accent: "#2563eb",    // Azul real de resalte
+            startBtn: "#1e3a8a"   // Azul institucional para el inicio del examen
+        };
+
+        const buttonLayouts = [
+            { x: 80, y: 310, w: 350, h: 105 }, // Opción A
+            { x: 470, y: 310, w: 350, h: 105 }, // Opción B
+            { x: 80, y: 440, w: 350, h: 105 }, // Opción C
+            { x: 470, y: 440, w: 350, h: 105 }  // Opción D
+        ];
+
+        // Función para envolver textos largos dentro del canvas
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            for(let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = context.measureText(testLine);
+                const testWidth = metrics.width;
+                if (testWidth > maxWidth && n > 0) {
+                    context.fillText(line, x, y);
+                    line = '';
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            context.fillText(line, x, y);
+            return y;
+        }
+
+        function drawRoundedRect(x, y, w, h, r, fillStyle, borderStyle = null, borderWidth = 1) {
+            ctx.fillStyle = fillStyle;
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            ctx.fill();
+            if (borderStyle) {
+                ctx.strokeStyle = borderStyle;
+                ctx.lineWidth = borderWidth;
+                ctx.stroke();
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Cabecera institucional del examen
+            ctx.fillStyle = colors.bgHeader;
+            ctx.fillRect(0, 0, canvas.width, 100);
+            
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 24px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("EVALUACIÓN ESCRITA: TECNOLOGÍA E INFORMÁTICA", 450, 48);
+            
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "14px Arial";
+            ctx.fillText("Nivel: 5to de Primaria  |  Temario: Hardware, Software y Seguridad de Datos", 450, 78);
+
+            if (state === "START") {
+                // Pantalla de Bienvenida con estilo formal de examen
+                ctx.fillStyle = colors.textMain;
+                ctx.font = "bold 28px Arial";
+                ctx.fillText("Instrucciones de la Evaluación", 450, 200);
+                
+                ctx.font = "16px Arial";
+                ctx.fillStyle = colors.textMuted;
+                ctx.fillText("• Lea detenidamente cada enunciado antes de seleccionar su respuesta.", 450, 250);
+                ctx.fillText("• El examen consta de 22 preguntas de opción múltiple con respuestas únicas.", 450, 290);
+                ctx.fillText("• Al finalizar se mostrará la calificación total del grupo.", 450, 330);
+                ctx.fillText("• Esta prueba tiene fines didácticos y de evaluación formativa.", 450, 370);
+
+                // Botón comenzar examen formal
+                drawRoundedRect(300, 440, 300, 65, 8, colors.startBtn);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 20px Arial";
+                ctx.fillText("INICIAR EVALUACIÓN", 450, 480);
+                return;
+            }
+
+            if (state === "END") {
+                // Resultados finales tipo libreta o reporte oficial
+                ctx.fillStyle = colors.textMain;
+                ctx.font = "bold 32px Arial";
+                ctx.fillText("Resultados de la Evaluación", 450, 200);
+                
+                ctx.font = "bold 24px Arial";
+                ctx.fillStyle = colors.accent;
+                ctx.fillText(`Puntuación Obtenida: ${score} / ${questions.length} Aciertos`, 450, 275);
+
+                const porcentaje = Math.round((score / questions.length) * 100);
+                ctx.fillStyle = colors.textMain;
+                ctx.font = "20px Arial";
+                ctx.fillText(`Porcentaje de Aprobación: ${porcentaje}%`, 450, 330);
+
+                let calificacionLiteral = "";
+                if (porcentaje >= 90) calificacionLiteral = "Desempeño Excelente (Destacado)";
+                else if (porcentaje >= 70) calificacionLiteral = "Desempeño Satisfactorio (Aprobado)";
+                else calificacionLiteral = "Sugerencia: Programar sesión de reforzamiento académico";
+
+                ctx.fillStyle = colors.textMuted;
+                ctx.font = "italic 16px Arial";
+                ctx.fillText(calificacionLiteral, 450, 380);
+
+                // Botón Reiniciar examen formal
+                drawRoundedRect(300, 470, 300, 60, 8, colors.bgHeader);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 18px Arial";
+                ctx.fillText("Reiniciar Evaluación", 450, 506);
+                return;
+            }
+
+            // Datos del progreso en barra lateral o información superior
+            ctx.fillStyle = colors.textMuted;
+            ctx.font = "bold 15px Arial";
+            ctx.textAlign = "left";
+            ctx.fillText(`Pregunta: ${currentQ + 1} de ${questions.length}`, 50, 135);
+            ctx.textAlign = "right";
+            ctx.fillText(`Aciertos totales: ${score}`, 850, 135);
+
+            // Línea de separación formal de encabezado
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(50, 148);
+            ctx.lineTo(850, 148);
+            ctx.stroke();
+
+            const q = questions[currentQ];
+
+            if (state === "QUESTION") {
+                // Recuadro superior formal de la pregunta
+                drawRoundedRect(50, 165, 800, 105, 8, "#f8fafc", "#e2e8f0", 1);
+
+                ctx.fillStyle = colors.textMain;
+                ctx.font = "bold 18px Arial";
+                ctx.textAlign = "center";
+                wrapText(ctx, q.q, 450, 205, 740, 26);
+
+                // Dibujar los 4 recuadros de incisos A, B, C, D
+                for (let i = 0; i < 4; i++) {
+                    const btn = buttonLayouts[i];
+                    drawRoundedRect(btn.x, btn.y, btn.w, btn.h, 6, colors.btnDefault, colors.btnBorder, 1);
+                    
+                    ctx.fillStyle = colors.textMain;
+                    ctx.font = "14px Arial";
+                    ctx.textAlign = "left";
+                    wrapText(ctx, q.options[i], btn.x + 20, btn.y + 35, btn.w - 40, 22);
+                }
+            } 
+            else if (state === "FEEDBACK") {
+                const isCorrect = (lastSelected === q.answer);
+                
+                // Mostrar la pregunta actual a modo de resumen de corrección
+                ctx.fillStyle = colors.textMuted;
+                ctx.font = "bold 15px Arial";
+                ctx.textAlign = "center";
+                wrapText(ctx, q.q, 450, 185, 780, 24);
+
+                // Bloque para mostrar el estatus de la corrección académica
+                if (isCorrect) {
+                    drawRoundedRect(250, 240, 400, 75, 8, colors.correctBg, colors.correctBorder, 2);
+                    ctx.fillStyle = colors.correct;
+                    ctx.font = "bold 22px Arial";
+                    ctx.fillText("✓ RESPUESTA CORRECTA", 450, 285);
+                } else {
+                    drawRoundedRect(250, 240, 400, 75, 8, colors.incorrectBg, colors.incorrectBorder, 2);
+                    ctx.fillStyle = colors.incorrect;
+                    ctx.font = "bold 22px Arial";
+                    ctx.fillText("✗ RESPUESTA INCORRECTA", 450, 285);
+                }
+
+                // Despliegue formal de la solución oficial
+                ctx.fillStyle = colors.textMain;
+                ctx.font = "bold 16px Arial";
+                ctx.fillText("Opción establecida como correcta:", 450, 360);
+                
+                ctx.fillStyle = colors.accent;
+                ctx.font = "bold 18px Arial";
+                wrapText(ctx, q.options[q.answer], 450, 405, 750, 24);
+
+                // Botón avanzar elegante de examen
+                const isLast = (currentQ === questions.length - 1);
+                const btnText = isLast ? "FINALIZAR EVALUACIÓN" : "SIGUIENTE PREGUNTA";
+                
+                drawRoundedRect(275, 490, 350, 60, 8, isLast ? colors.accent : colors.startBtn);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 16px Arial";
+                ctx.fillText(btnText, 450, 526);
+            }
+        }
+
+        // Reconocimiento exacto de clics sobre los botones y cuadrantes
+        canvas.addEventListener('click', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+
+            if (state === "START") {
+                if (x >= 300 && x <= 600 && y >= 440 && y <= 505) {
+                    state = "QUESTION";
+                    draw();
+                }
+                return;
+            }
+
+            if (state === "END") {
+                if (x >= 300 && x <= 600 && y >= 470 && y <= 530) {
+                    currentQ = 0;
+                    score = 0;
+                    state = "QUESTION";
+                    draw();
+                }
+                return;
+            } 
+
+            if (state === "FEEDBACK") {
+                if (x >= 275 && x <= 625 && y >= 490 && y <= 550) {
+                    if (currentQ < questions.length - 1) {
+                        currentQ++;
+                        state = "QUESTION";
+                    } else {
+                        state = "END";
+                    }
+                    draw();
+                }
+                return;
+            } 
+
+            if (state === "QUESTION") {
+                for (let i = 0; i < 4; i++) {
+                    const btn = buttonLayouts[i];
+                    if (x >= btn.x && x <= (btn.x + btn.w) && y >= btn.y && y <= (btn.y + btn.h)) {
+                        lastSelected = i;
+                        if (lastSelected === questions[currentQ].answer) {
+                            score++;
+                        }
+                        state = "FEEDBACK";
+                        draw();
+                        break;
+                    }
+                }
+            }
+        });
+
+        // Dibujar el estado inicial de la pantalla
+        draw();
+    </script>
+</body>
+</html>
