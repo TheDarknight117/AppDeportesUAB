@@ -6,7 +6,7 @@ import { Card } from '../../shared/components/ui/Card';
 import { 
   ArrowLeft, Target, 
   Calendar, BarChart2, CheckCircle2, 
-  CalendarDays, Play, X, Film
+  CalendarDays, Play, X, Film, BookOpen
 } from 'lucide-react';
 import { cn } from '../../shared/utils/cn';
 import type { SemanaData } from '../../domain/entities/types';
@@ -68,10 +68,169 @@ const refereeVideos: Record<string, string> = {
   baloncesto: 'https://youtu.be/a6HTWadh0AY?si=vjgiU4o5Gcxcc73Y'
 };
 
+interface RuleSection {
+  titulo: string;
+  detalles: string[];
+  alert?: string;
+}
+
+const disciplineRules: Record<string, RuleSection[]> = {
+  futbol: [
+    {
+      titulo: "1. Conceptos Básicos",
+      detalles: [
+        "Objetivo: Introducir el balón dentro de la portería contraria por debajo del travesaño y entre los postes.",
+        "Equipos: Se enfrentan dos equipos de 11 jugadores en cancha (categorías infantiles reducen este número).",
+        "Portero (Guardameta): Único autorizado para usar manos/brazos, limitándose estrictamente a su propia área penal (16.5m x 40.3m). Fuera de ella rige como jugador de campo.",
+        "Jugadores de Campo: Utilizan pies, cabeza y tronco. Tienen prohibido tocar el balón con manos/brazos voluntariamente.",
+        "Duración: Oficialmente dos tiempos de 45 minutos (infantiles se reduce a 20, 25 o 30 minutos por tiempo)."
+      ]
+    },
+    {
+      titulo: "2. El Fuera de Juego (Offside)",
+      detalles: [
+        "Definición: Evita que un atacante espere el balón solo frente al arquero rival (asegura juego limpio).",
+        "Condiciones (simultáneas en el momento del pase):",
+        "a) El jugador está en la mitad de campo rival.",
+        "b) El jugador está más cerca de la línea de meta rival que el balón.",
+        "c) Hay menos de dos oponentes (incluyendo portero) entre él y la línea de meta.",
+        "Regla del Momento del Pase: Lo que cuenta es la posición en el instante exacto en que se realiza el pase (golpeo del compañero), no cuando se recibe el balón."
+      ],
+      alert: "Si el atacante corre y supera a los defensas después de que se hace el pase, la jugada es completamente válida."
+    },
+    {
+      titulo: "3. Infracciones, Faltas y Sanciones",
+      detalles: [
+        "Faltas Comunes: Patear, tropezar, empujar, sujetar rivales, o tocar el balón deliberadamente con la mano.",
+        "Tarjeta Amarilla 🟨: Advertencia formal por faltas graves o conducta antideportiva.",
+        "Tarjeta Roja 🟥: Expulsión del partido por faltas extremadamente graves o acumular dos amarillas. El jugador expulsado no puede ser reemplazado (el equipo juega con uno menos).",
+        "Tiro Libre Directo: Se concede por faltas de contacto físico o manos. Se puede rematar directamente al arco para anotar gol.",
+        "Tiro Libre Indirecto: Se concede por faltas técnicas o del portero. Para que un gol sea válido, el balón debe ser tocado por otro jugador antes de entrar al arco."
+      ]
+    },
+    {
+      titulo: "4. Reanudación del Juego",
+      detalles: [
+        "Saque de Banda: Con las dos manos, por encima de la cabeza y manteniendo ambos pies apoyados en el suelo.",
+        "Saque de Meta: El portero o defensor patea el balón detenido desde el área de meta tras salida por línea de fondo del rival.",
+        "Saque de Esquina (Córner): Se patea desde la esquina tras salida por línea de fondo del equipo defensor.",
+        "Penalti (Tiro Penal): Se sanciona por falta directa dentro del área del defensor. Se cobra desde el punto penal (11 metros). El portero debe tener al menos una parte de un pie sobre la línea de gol hasta el golpeo."
+      ]
+    },
+    {
+      titulo: "5. Reglas Especiales para el Portero",
+      detalles: [
+        "La regla de la cesión (pase atrás): Si un compañero le pasa el balón con los pies o saque de banda de forma voluntaria, el portero NO puede tomarlo con las manos. Debe jugarlo con los pies. Si lo toma con las manos, se sanciona tiro libre indirecto dentro del área.",
+        "La regla de los 6 segundos: Una vez controlado el balón con las manos, el portero tiene un máximo de 6 segundos para ponerlo nuevamente en juego."
+      ]
+    }
+  ],
+  voleibol: [
+    {
+      titulo: "1. Conceptos Básicos",
+      detalles: [
+        "Equipos: Se enfrentan dos equipos con 6 jugadores en cancha cada uno, más suplentes.",
+        "Objetivo: Pasar el balón por encima de la red para que toque el suelo del campo contrario, evitando que toque el propio.",
+        "Sets y Puntuación: Se juega al mejor de 5 sets. Los primeros 4 sets se juegan a 25 puntos. El 5º set (si hay empate 2-2) se juega a 15 puntos. Siempre debe ganarse por una diferencia mínima de 2 puntos."
+      ]
+    },
+    {
+      titulo: "2. Toques y Contacto con el Balón",
+      detalles: [
+        "Toques permitidos: Máximo de 3 toques por equipo antes de enviar el balón al campo contrario (la secuencia típica es Recepción -> Colocación -> Remate).",
+        "Contacto consecutivo: Un jugador no puede tocar el balón dos veces seguidas (excepto tras el toque de bloqueo).",
+        "Retención: El balón debe ser golpeado, no retenido, sujetado ni empujado en ningún momento."
+      ]
+    },
+    {
+      titulo: "3. El Saque y la Rotación",
+      detalles: [
+        "El Saque: Inicia cada punto golpeando el balón desde atrás de la línea de fondo por encima de la red. Puede ser saque bajo, flotante o en salto.",
+        "Rotación Obligatoria: Cuando el equipo receptor gana el punto y recupera el derecho al saque, todos sus integrantes deben rotar una posición en sentido horario (1 -> 6 -> 5 -> 4 -> 3 -> 2). Esto garantiza que todos pasen por todas las posiciones."
+      ]
+    },
+    {
+      titulo: "4. El Líbero (Especialista Defensivo)",
+      detalles: [
+        "Uniforme: Viste una camiseta de un color diferente al resto del equipo.",
+        "Reglas Especiales:",
+        "- Solo puede jugar en posiciones defensivas (zona de atrás).",
+        "- No puede rematar el balón por encima del borde superior de la red.",
+        "- No puede realizar saques (en la mayoría de las competencias oficiales).",
+        "- Puede entrar y salir del campo sin límite de cambios y sin avisar a los árbitros."
+      ]
+    },
+    {
+      titulo: "5. Dimensiones y Faltas Comunes",
+      detalles: [
+        "Cancha: Rectángulo de 18 metros de largo por 9 metros de ancho. Dividido por la red en dos campos de 9x9m.",
+        "Altura de la red: 2.43 metros para hombres y 2.24 metros para mujeres.",
+        "Línea de ataque: Situada a 3 metros de la red por lado.",
+        "Faltas más comunes: Tocar la red durante el juego, invasión completa de la línea central al campo rival, hacer doble toque, retener el balón o pisar la línea de fondo al sacar."
+      ]
+    }
+  ],
+  baloncesto: [
+    {
+      titulo: "1. Conceptos Básicos",
+      detalles: [
+        "Equipos: Dos equipos de 5 jugadores en cancha cada uno, con un máximo de 12 jugadores en la plantilla.",
+        "Objetivo: Anotar introduciendo el balón en la canasta del oponente e impedir que el rival anote en la propia.",
+        "Inicio: Comienza con un salto entre dos jugadores rivales en el círculo central de la cancha.",
+        "Avance del balón: El balón solo se puede mover driblando (botando contra el suelo con una mano) o pasándolo a un compañero."
+      ]
+    },
+    {
+      titulo: "2. Medidas y Equipamiento",
+      detalles: [
+        "Cancha: Rectángulo que mide oficialmente 28 metros de largo por 15 metros de ancho.",
+        "Canastas: El aro mide 18 pulgadas (45 cm) de diámetro y está ubicado a una altura de 10 pies (3.05 metros) del suelo.",
+        "Línea de tiros libres: Ubicada a 15 pies (4.6 metros) del tablero.",
+        "Balones por categoría: Talla 5 (infantiles, 70 cm), Talla 6 (femenino, 72 cm), Talla 7 (masculino, 75 cm)."
+      ]
+    },
+    {
+      titulo: "3. Tiempos y Puntuación",
+      detalles: [
+        "Duración: Puede jugarse en 2 mitades (15-20 minutos cada una) o 4 cuartos (8-12 minutos cada uno).",
+        "Prórroga: Si el partido termina empatado, se juegan prórrogas de 3 a 5 minutos hasta que haya un ganador.",
+        "Puntuación:",
+        "- Tiro Libre: 1 punto.",
+        "- Canasta de Campo (dentro de la línea de tres): 2 puntos.",
+        "- Canasta de Tres Puntos (detrás de la línea de tres): 3 puntos (si se pisa la línea al lanzar, vale 2 puntos)."
+      ]
+    },
+    {
+      titulo: "4. Faltas Personales",
+      detalles: [
+        "Definición: Se pita falta cuando un jugador realiza un contacto físico ilegal que le otorga una ventaja indebida.",
+        "Faltas Comunes:",
+        "1. Alcanzar (Reach-in): Golpear el brazo o muñeca del atacante al intentar robar el balón.",
+        "2. Sujeción (Holding): Usar las manos o brazos para limitar el movimiento del rival.",
+        "3. Bloqueo (Blocking): Usar el cuerpo para interponerse en la trayectoria del rival sin estar posicionado.",
+        "4. Carga (Charging): El atacante choca contra un defensor que ya había establecido su posición en el suelo.",
+        "5. Empuje (Pushing): Extender los brazos con fuerza para desplazar al oponente.",
+        "6. Pantalla ilegal: Moverse al realizar una pantalla para chocar con el defensor sin estar estático."
+      ]
+    },
+    {
+      titulo: "5. Violaciones e Infracciones de Tiempo",
+      detalles: [
+        "Violaciones del juego: Salirse de los límites de la cancha, caminar (dar más de dos pasos sin botar), doble regate (volver a botar tras detener el bote con dos manos).",
+        "Reglas de Tiempo (Infracciones):",
+        "- 3 segundos: Un atacante no puede permanecer más de 3 segundos seguidos dentro de la llave (zona restringida) rival.",
+        "- 5 segundos: Límite para sacar de banda o pasar el balón bajo marcación estrecha.",
+        "- 8 segundos: Tiempo máximo para que el equipo cruce el balón desde su zona defensiva a la mitad de cancha ofensiva.",
+        "- 24 segundos (Reloj de tiro): Tiempo total de posesión para lanzar al aro (debe tocar el aro o entrar)."
+      ]
+    }
+  ]
+};
+
 export const DisciplineDetail = () => {
   const { id } = useParams<{ id: string }>();
   const [selectedCategoryIdx, setSelectedCategoryIdx] = useState<number>(0);
-  const [activeTab, setActiveTab] = useState<'resumen' | 'macro' | 'matriz'>('resumen');
+  const [activeTab, setActiveTab] = useState<'resumen' | 'macro' | 'matriz' | 'reglas'>('resumen');
   const [selectedWeekIdx, setSelectedWeekIdx] = useState<number>(0);
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
   
@@ -166,7 +325,7 @@ export const DisciplineDetail = () => {
         <div className="space-y-6">
           {/* Navigation Tabs */}
           <div className="flex border-b border-slate-200 dark:border-slate-800 overflow-x-auto scrollbar-none gap-2">
-            {(['resumen', 'macro', 'matriz'] as const).map((tab) => (
+            {(['resumen', 'macro', 'matriz', 'reglas'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -180,6 +339,7 @@ export const DisciplineDetail = () => {
                 {tab === 'resumen' && 'Resumen General'}
                 {tab === 'macro' && 'Detalle Semanal (Micro)'}
                 {tab === 'matriz' && 'Matriz Completa'}
+                {tab === 'reglas' && 'Reglamento'}
               </button>
             ))}
           </div>
@@ -476,6 +636,48 @@ export const DisciplineDetail = () => {
                 </div>
               </Card>
             </>
+          )}
+
+          {/* TAB 4: REGLAMENTO */}
+          {activeTab === 'reglas' && (
+            <div className="space-y-6 animate-in fade-in duration-200">
+              <Card className="p-6 border border-slate-200 dark:border-slate-800">
+                <h3 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2 mb-2">
+                  <BookOpen className="w-5 h-5 text-brand-blue dark:text-brand-green" /> Reglamento Oficial de la Disciplina
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
+                  Resumen estructurado de las normas, medidas, infracciones y penalizaciones oficiales de este deporte.
+                </p>
+                
+                <div className="space-y-4">
+                  {disciplineRules[id!]?.map((sec, idx) => (
+                    <div 
+                      key={idx} 
+                      className="p-5 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800/80 space-y-3"
+                    >
+                      <h4 className="font-extrabold text-sm text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        {sec.titulo}
+                      </h4>
+                      <ul className="space-y-2 text-xs md:text-sm text-slate-600 dark:text-slate-350 list-disc pl-5">
+                        {sec.detalles.map((det, i) => (
+                          <li key={i} className="leading-relaxed">
+                            {det}
+                          </li>
+                        ))}
+                      </ul>
+                      {sec.alert && (
+                        <div className="mt-3 p-3 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100/50 dark:border-blue-900/20 rounded-xl text-xs text-blue-600 dark:text-blue-400 leading-relaxed font-medium">
+                          <strong>💡 Nota de Juego:</strong> {sec.alert}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {!disciplineRules[id!] && (
+                    <p className="text-slate-500 text-sm italic">Reglamento no disponible para esta disciplina.</p>
+                  )}
+                </div>
+              </Card>
+            </div>
           )}
         </div>
       ) : (

@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { useEffect, useState } from 'react';
 import { DisciplineUseCases } from '../../application/useCases/DisciplineUseCases';
-import { Card } from '../../shared/components/ui/Card';
 import { Trophy, Download, X } from 'lucide-react';
 import { cn } from '../../shared/utils/cn';
 import { usePwaStore } from '../../shared/store/usePwaStore';
@@ -98,45 +97,44 @@ export const Home = () => {
         </div>
       )}
 
-      <div className="space-y-6 px-4">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 text-center">Selecciona una Disciplina</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {disciplines?.map((discipline) => {
+      <div className="px-4 max-w-4xl mx-auto space-y-6 mt-4">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 text-center tracking-widest">
+          Selecciona una Disciplina
+        </h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-12 justify-items-center">
+          {disciplines?.map((discipline, idx) => {
             const config = disciplineConfig[discipline.id] || {
-              icon: Trophy,
               gradient: 'from-slate-500 to-slate-400',
               hoverBorder: 'hover:border-slate-500',
               iconBg: 'bg-slate-100 dark:bg-slate-800'
             };
-            const IconComponent = config.icon;
 
             return (
-              <Link key={discipline.id} to={`/disciplinas/${discipline.id}`} className="block">
-                <Card className={cn(
-                  "flex flex-col items-center justify-center p-6 border border-slate-100 dark:border-slate-850 cursor-pointer group hover:scale-[1.02] active:scale-95 transition-all duration-300 h-64",
-                  config.hoverBorder
+              <Link 
+                key={discipline.id} 
+                to={`/disciplinas/${discipline.id}`} 
+                className={cn(
+                  "flex flex-col items-center text-center group transition-all duration-300 w-full max-w-[160px] cursor-pointer select-none",
+                  idx === 2 && "col-span-2 md:col-span-1" // Center the third discipline (Voleibol) on mobile
+                )}
+              >
+                <div className={cn(
+                  "w-24 h-24 md:w-28 md:h-28 rounded-3xl mb-3 transition-all duration-300 group-hover:scale-110 shadow-sm flex items-center justify-center overflow-hidden border border-slate-200/10 dark:border-slate-800/80 group-hover:border-brand-blue dark:group-hover:border-brand-green group-hover:shadow-lg group-hover:shadow-brand-blue/10 dark:group-hover:shadow-brand-green/10",
+                  config.iconBg
                 )}>
-                  <div className={cn(
-                    "w-20 h-20 rounded-2xl mb-4 transition-all duration-300 group-hover:scale-110 shadow-sm flex items-center justify-center overflow-hidden",
-                    config.iconBg
-                  )}>
-                    {config.image ? (
-                      <img 
-                        src={config.image} 
-                        alt={discipline.nombre} 
-                        className="w-12 h-12 object-contain"
-                      />
-                    ) : (
-                      IconComponent && <IconComponent className="w-10 h-10" />
-                    )}
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-800 dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-green transition-colors">
-                    {discipline.nombre}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 text-center mt-2 line-clamp-2 leading-relaxed">
-                    {discipline.descripcion}
-                  </p>
-                </Card>
+                  {config.image ? (
+                    <img 
+                      src={config.image} 
+                      alt={discipline.nombre} 
+                      className="w-16 h-16 md:w-20 md:h-20 object-contain"
+                    />
+                  ) : (
+                    <Trophy className="w-10 h-10 text-slate-600" />
+                  )}
+                </div>
+                <h3 className="text-base md:text-lg font-bold text-slate-800 dark:text-slate-200 group-hover:text-brand-blue dark:group-hover:text-brand-green transition-colors mt-1">
+                  {discipline.nombre}
+                </h3>
               </Link>
             );
           })}
