@@ -16,30 +16,74 @@ window.addEventListener('appinstalled', () => {
   usePwaStore.getState().setShowInstallBanner(false);
 });
 
+// Force Hard Cache Bust if server build timestamp is newer than current JS bundle
+async function checkVersionForce() {
+  try {
+    const res = await fetch(`/version.json?t=${Date.now()}`, {
+      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.version && typeof __BUILD_TIMESTAMP__ !== 'undefined' && data.version > __BUILD_TIMESTAMP__) {
+        console.log('[PWA] Nueva versión detectada en el servidor. Limpiando caché y forzando actualización...');
+        
+        // 1. Unregister all service workers
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          for (const registration of registrations) {
+            await registration.unregister();
+          }
+        }
+        
+        // 2. Delete all caches in storage
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+
+        // 3. Reload from server
+        window.location.reload();
+        return true;
+      }
+    }
+  } catch (err) {
+    console.warn('[PWA] Error verificando versión:', err);
+  }
+  return false;
+}
+
+// Run version check immediately on startup
+checkVersionForce();
+
 // Configure active PWA auto-update mechanism
 const updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {
-    // Force immediate activation of the new Service Worker
     updateSW(true);
   },
   onRegisteredSW(_swUrl, r) {
     if (!r) return;
     
-    // Periodically check for updates every 15 minutes
+    // Check for updates every 5 minutes
     setInterval(() => {
-      r.update();
-    }, 15 * 60 * 1000);
+      checkVersionForce().then(updated => {
+        if (!updated) r.update();
+      });
+    }, 5 * 60 * 1000);
 
-    // Check for updates when the app regains focus or visibility
+    // Check for updates when app regains focus or visibility
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        r.update();
+        checkVersionForce().then(updated => {
+          if (!updated) r.update();
+        });
       }
     });
 
     window.addEventListener('focus', () => {
-      r.update();
+      checkVersionForce().then(updated => {
+        if (!updated) r.update();
+      });
     });
   }
 });
